@@ -123,6 +123,22 @@ server will return a 400 status code and an error message:
 Too many operations
 ```
 
+#### Invalid Batch Entries
+
+Each entry must be a JSON object. When present and non-null, `query` must be a
+string, and `variables` and `extensions` must be objects. If any entry fails
+these checks, Strawberry returns HTTP 400 for the entire batch before executing
+any operations.
+
+For example, the following batch is rejected because the second operation
+supplies an array for `variables`. The first operation never runs.
+
+```json
+[{ "query": "{ hello }" }, { "query": "{ hello }", "variables": [] }]
+```
+
+Errors raised by resolvers still appear in the individual operation's result.
+
 ### Limitations
 
 #### Multipart Subscriptions
